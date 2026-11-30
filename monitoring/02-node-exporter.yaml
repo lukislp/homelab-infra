@@ -30,6 +30,12 @@ spec:
         # reason: a monitoring agent is not an app workload.
         - key: studylife/relief
           operator: Exists
+        # ms01-k3s (amd64 VM) is tainted dedicated=ms01:NoSchedule and hosts the RAM-heavy workloads
+        # (see monitoring/01-prometheus.yaml); it needs host metrics and log shipping like any node.
+        - key: dedicated
+          operator: Equal
+          value: ms01
+          effect: NoSchedule
       hostNetwork: true
       hostPID: true
       containers:
