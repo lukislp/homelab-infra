@@ -76,6 +76,17 @@ spec:
         pre.hook.backup.velero.io/command: '["sqlite3", "/app/data/kuma.db", ".backup ''/app/data/kuma.db.velero-snapshot''"]'
         pre.hook.backup.velero.io/timeout: 60s
     spec:
+      # Prefer the ms01-k3s VM (offloads the Pi nodes), but fall back to the Pis if it is down:
+      # preferred (not required) node affinity + a toleration for its PreferNoSchedule taint.
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - {key: homelab/host, operator: In, values: [ms01]}
+      tolerations:
+        - {key: dedicated, operator: Equal, value: ms01, effect: PreferNoSchedule}
       # Uptime Kuma doesn't need Kubernetes API access (only checks HTTP/TCP endpoints).
       automountServiceAccountToken: false
       initContainers:
