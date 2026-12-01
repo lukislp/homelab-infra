@@ -118,12 +118,6 @@ nodeAgent:
     - key: studylife/relief
       operator: Exists
       effect: NoSchedule
-    # ms01-k3s (amd64 VM) hosts the PVC-backed monitoring/studylife-ai/autodoc workloads, so its
-    # volumes must be covered by the nightly kopia backup too.
-    - key: dedicated
-      operator: Equal
-      value: ms01
-      effect: NoSchedule
   resources:
     requests: { cpu: 50m, memory: 128Mi }
     limits: { cpu: 500m, memory: 512Mi }

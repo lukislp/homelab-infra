@@ -12,12 +12,6 @@ global:
       operator: Equal
       value: "true"
       effect: NoSchedule
-    # ms01-k3s (amd64 VM, taint dedicated=ms01:NoSchedule) hosts RAM-heavy workloads with Longhorn
-    # PVCs, so the manager must run there. Added 2026-11-30.
-    - key: dedicated
-      operator: Equal
-      value: ms01
-      effect: NoSchedule
 # Longhorn: distributed, cross-node-replicated block storage - installed alongside
 # local-path, NOT replacing it. Installed by hand via helm, like Velero/tailscale - NOT
 # Flux-managed (no helm-controller in this cluster by design):
@@ -115,10 +109,5 @@ defaultSettings:
   # 2026-09-14 (kubectl -n longhorn-system patch settings.longhorn.io taint-toleration) and is
   # recorded here so a later helm upgrade does not silently drop it again. Detaching every volume
   # to make it take effect still needs its own maintenance window.
-  #
-  # 2026-11-30: ms01-k3s (taint dedicated=ms01:NoSchedule) joined. Semicolon-separated list: both
-  # tolerations must stay in the value, a single entry REPLACES the previous one. Like the first
-  # entry this is a live setting (defaultSettings is only read on first install), so changing
-  # it needs the kubectl patch from the PR that introduced it; this line records the result.
-  taintToleration: "studylife/relief=true:NoSchedule;dedicated=ms01:NoSchedule"
+  taintToleration: "studylife/relief=true:NoSchedule"
 
