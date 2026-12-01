@@ -148,13 +148,8 @@ spec:
         backup.velero.io/backup-volumes: data
     spec:
       # Runs on ms01-k3s (amd64 VM, 13 GB) to take RAM off the Pi nodes (pinode03 thrashed on
-      # 2026-11-30, pinode02 at ~82%). The node is tainted dedicated=ms01:NoSchedule; the required
-      # affinity makes the move deterministic. Needs the Longhorn components on ms01 first.
-      tolerations:
-        - key: dedicated
-          operator: Equal
-          value: ms01
-          effect: NoSchedule
+      # 2026-11-30, pinode02 at ~82%). The node carries a PreferNoSchedule taint, so the required
+      # affinity pins it there deterministically. Needs the Longhorn components on ms01 first.
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
