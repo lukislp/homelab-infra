@@ -30,3 +30,13 @@ metadata:
 spec:
   ipAddressPools:
     - studylife-pool
+  # Only the Pi nodes may announce the pool. 2026-12: ms01-k3s (amd64 VM) joined in 192.168.5.x,
+  # outside the 192.168.20.0/24 L2 segment, and the speaker DaemonSet also runs there (taint
+  # is PreferNoSchedule, which DaemonSets ignore); announcing 192.168.20.240-250 from it would
+  # break the services. An allow-list on the arch label fails safe: a future non-arm64 node
+  # simply does not announce, whereas a deny-list (homelab/host NotIn [ms01]) would let any
+  # new off-segment node announce by default. Add nodes that sit in the segment but are not
+  # arm64 as an additional nodeSelectors entry (entries are OR-ed).
+  nodeSelectors:
+    - matchExpressions:
+        - { key: kubernetes.io/arch, operator: In, values: [arm64] }
