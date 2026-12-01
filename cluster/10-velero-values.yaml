@@ -53,6 +53,18 @@ initContainers:
 resources:
   requests: { cpu: 50m, memory: 128Mi }
   limits: { cpu: 500m, memory: 512Mi }
+# The server Deployment (not the node-agent DaemonSet, which must stay on every node) prefers
+# the ms01-k3s VM to relieve the Pi nodes, see 00k-ms01-placement.md. Preferred, not required:
+# if ms01 is down the pod falls back to the Pis.
+affinity:
+  nodeAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        preference:
+          matchExpressions:
+            - { key: homelab/host, operator: In, values: [ms01] }
+tolerations:
+  - { key: dedicated, operator: Equal, value: ms01, effect: PreferNoSchedule }
 # The server needs no root (verified live: BSL Available + backup run under this
 # context) - same hardening baseline as every app in this cluster.
 podSecurityContext:
