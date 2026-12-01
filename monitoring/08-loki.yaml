@@ -86,8 +86,16 @@ spec:
       # live (2026-08-14, exit 137) at the old 256Mi limit once Promtail was actually shipping
       # full-cluster log volume instead of sitting empty - 128Mi/256Mi was sized before the log
       # pipeline was ever really exercised.
-      nodeSelector:
-        kubernetes.io/hostname: pinode02
+      #
+      # 2026-11-30: moved from pinode02 to ms01-k3s (amd64 VM, 13 GB)
+      # to take RAM off the Pi nodes (pinode03 thrashed today, pinode02 at ~82%). The required
+      # affinity keeps the move deterministic. Needs the Longhorn components on ms01 first.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - { key: homelab/host, operator: In, values: [ms01] }
       containers:
         - name: loki
           # Pinned by the multi-arch index digest (arm64 entry verified) on top of the
