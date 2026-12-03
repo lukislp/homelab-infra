@@ -206,8 +206,8 @@ spec:
 # that will eventually ship OTLP traces gets an ingress rule here, same default-deny-ingress gap
 # as allow-ingress-to-loki above would otherwise silently produce ("connection refused" with no
 # further explanation). studylife-scale/-ai/-mcp already exist as scrape targets in
-# monitoring/01-prometheus.yaml; studylife-alexa/-webhooks are newer namespaces without a
-# scrape job yet but are in scope for tracing regardless. Egress stays open cluster-wide (see
+# monitoring/01-prometheus.yaml; studylife-webhooks is a newer namespace without a
+# scrape job yet but is in scope for tracing regardless (studylife-alexa removed 2026-12-03 (old Alexa skill retired; the skill now runs on lukislp/voice-bridge)). Egress stays open cluster-wide (see
 # the file header), so no matching egress rule is needed on the app-namespace side.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -222,7 +222,6 @@ spec:
         - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: studylife-scale } }
         - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: studylife-ai } }
         - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: studylife-mcp } }
-        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: studylife-alexa } }
         - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: studylife-webhooks } }
       ports:
         - { protocol: TCP, port: 4317 } # OTLP gRPC

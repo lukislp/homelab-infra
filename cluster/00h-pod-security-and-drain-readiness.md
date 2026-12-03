@@ -37,13 +37,14 @@ permission on the `namespaces` resource at all, so those files are bootstrap-onl
 | --- | --- | --- |
 | `github-dashboard` | `restricted` | — |
 | `homelab-hub` | `restricted` | — |
-| `studylife-alexa` | `restricted` | — |
 | `studylife-developers` | `restricted` | — |
 | `studylife-mcp` | `restricted` | — |
 | `studylife-webhooks` | `restricted` | — |
 | `homelab-autodoc` | `baseline` | `autodoc-server` runs as uid 0 with unrestricted capabilities and no seccomp profile |
 | `studylife-ai` | `baseline` | the `qdrant` image runs as root (`runAsUser=0`, `allowPrivilegeEscalation != false`) |
 | `studylife-scale` | `baseline` | the 6 `redis-cluster` pods run as root with unrestricted capabilities |
+
+The former `studylife-alexa` namespace: removed 2026-12-03 (old Alexa skill retired; the skill now runs on lukislp/voice-bridge).
 
 All of them additionally carry `warn: restricted` + `audit: restricted`, so the three on
 `baseline` keep reporting exactly what still stands between them and `restricted` — those three

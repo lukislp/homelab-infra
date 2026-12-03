@@ -60,7 +60,6 @@ Volumes join the nightly 03:00 run (TTL 72h) via pod annotation
 | qdrant (studylife-ai) | storage | crash-consistent; embeddings re-derivable at worst |
 | studylife-ai | data | agent checkpoints; crash-consistent, accepted |
 | studylife-mcp | data | oauth.db (MCP client registrations/tokens) |
-| studylife-alexa | data | per-user encrypted StudyLife API keys (account links) |
 | studylife-developers | data | KeyStore - every registered OAuth client (irreplaceable) |
 | studylife-webhooks | data | webhook registrations (target_url/events/secret) |
 | github-dashboard | data | sessions + per-user preferences (SQLite, WAL mode) |
@@ -87,7 +86,7 @@ nightly-pvc schedule's includedNamespaces list - the first rollout of studylife-
 two since-removed apps shipped annotations without the namespaces, and nothing happened,
 silently. When a new app opts in, extend the schedule list in the same change.
 
-Coverage was completed 2026-09-13: studylife-alexa, studylife-developers,
+Coverage was completed 2026-09-13: studylife-alexa (removed 2026-12-03 (old Alexa skill retired; the skill now runs on lukislp/voice-bridge)), studylife-developers,
 studylife-webhooks and github-dashboard were the last namespaces holding a PVC but
 appearing in neither schedule. Three already carried the opt-in annotation and had been
 backing up nothing at all - exactly the failure mode above; studylife-developers got its
