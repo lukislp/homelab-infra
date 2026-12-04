@@ -159,7 +159,7 @@ data:
             { "color": "green", "value": null }, { "color": "yellow", "value": 0.01 }, { "color": "red", "value": 0.05 } ] } } },
           "targets": [{ "expr": "sum(rate(http_server_request_duration_seconds_count{job=\"studylife-server\",http_response_status_code=~\"5..\"}[5m])) / sum(rate(http_server_request_duration_seconds_count{job=\"studylife-server\"}[5m])) or vector(0)", "refId": "A" }] },
         { "id": 4, "title": "Pods up by job", "type": "bargauge", "gridPos": { "h": 6, "w": 4, "x": 12, "y": 0 },
-          "description": "All StudyLife scrape jobs (server, webhooks, alexa, AI, MCP) - 0 means Prometheus can't reach that service's /metrics at all.",
+          "description": "All StudyLife scrape jobs (server, webhooks, AI, MCP) - 0 means Prometheus can't reach that service's /metrics at all.",
           "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [
             { "color": "red", "value": null }, { "color": "green", "value": 1 } ] } } },
           "targets": [{ "expr": "sum by (job) (up{job=~\"studylife.*\"})", "legendFormat": "{{job}}", "refId": "A" }] },
@@ -470,7 +470,7 @@ data:
           "fieldConfig": { "defaults": { "unit": "s" } },
           "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, tls_protocol_version) (rate(kestrel_tls_handshake_duration_seconds_bucket{job=\"studylife-server\"}[5m])))", "legendFormat": "{{tls_protocol_version}}", "refId": "A" }] },
         { "id": 40, "title": "Outbound HTTP client request duration p95 by target", "type": "timeseries", "gridPos": { "h": 8, "w": 12, "x": 12, "y": 115 },
-          "description": "http.client.request.duration by server_address (outbound HttpClient calls, e.g. to studylife-webhooks/-alexa or external services).",
+          "description": "http.client.request.duration by server_address (outbound HttpClient calls, e.g. to studylife-webhooks or external services).",
           "fieldConfig": { "defaults": { "unit": "s" } },
           "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, server_address) (rate(http_client_request_duration_seconds_bucket[5m])))", "legendFormat": "{{server_address}}", "refId": "A" }] },
         { "id": 41, "title": "Outbound HTTP client request rate by target", "type": "timeseries", "gridPos": { "h": 8, "w": 12, "x": 0, "y": 123 },
@@ -707,10 +707,10 @@ data:
           ] }
       ]
     }
-  # New: dashboard for the two small companion services, studylife-webhooks and studylife-alexa
-  # (both Python/FastAPI-ish apps, sharing the same instrumentation shape - request duration
+  # Dashboard for the small companion service studylife-webhooks (studylife-alexa was a second one, removed 2026-12-03 (old Alexa skill retired; the skill now runs on lukislp/voice-bridge);
+  # both were Python/FastAPI-ish apps, sharing the same instrumentation shape - request duration
   # histogram {method,route} plus a requests_total counter with a status_class tag, and the
-  # standard Python GC meter). Verified live tonight against both scrape jobs. The task's
+  # standard Python GC meter). Verified live against both scrape jobs at the time. The task's
   # illustrative "upstream requests by target/outcome", "deliveries by outcome" and "intents by
   # intent/outcome" panels are deliberately NOT included: no such metrics exist in either job's
   # live inventory (only request_duration_seconds_* and requests_total are exported) - adding
@@ -722,7 +722,7 @@ data:
       "schemaVersion": 39,
       "time": { "from": "now-6h", "to": "now" },
       "refresh": "30s",
-      "description": "HTTP and Python-runtime health of the two StudyLife companion services: studylife-webhooks (outbound event delivery) and studylife-alexa (the Alexa skill backend). Both only export request_duration_seconds_bucket/_count/_sum{method,route}, requests_total{method,route,status_class} and the standard python_gc_* meter - checked against tonight's live inventory.",
+      "description": "HTTP and Python-runtime health of the StudyLife companion service studylife-webhooks (outbound event delivery); studylife-alexa removed 2026-12-03 (old Alexa skill retired; the skill now runs on lukislp/voice-bridge). It only exports request_duration_seconds_bucket/_count/_sum{method,route}, requests_total{method,route,status_class} and the standard python_gc_* meter - checked against tonight's live inventory.",
       "panels": [
         { "id": 1, "title": "Webhooks", "type": "row", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "panels": [] },
         { "id": 2, "title": "Request rate by route and method", "type": "timeseries", "gridPos": { "h": 8, "w": 8, "x": 0, "y": 1 },
@@ -744,29 +744,9 @@ data:
             { "expr": "sum(rate(python_gc_objects_collected_total{job=\"studylife-webhooks\"}[5m]))", "legendFormat": "collected", "refId": "A" },
             { "expr": "sum(rate(python_gc_objects_uncollectable_total{job=\"studylife-webhooks\"}[5m]))", "legendFormat": "uncollectable", "refId": "B" }
           ] },
-        { "id": 8, "title": "Alexa", "type": "row", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 }, "panels": [] },
-        { "id": 9, "title": "Request rate by route and method", "type": "timeseries", "gridPos": { "h": 8, "w": 8, "x": 0, "y": 16 },
-          "targets": [{ "expr": "sum by (route, method) (rate(studylife_alexa_requests_total[5m]))", "legendFormat": "{{method}} {{route}}", "refId": "A" }] },
-        { "id": 10, "title": "p95 latency by route", "type": "timeseries", "gridPos": { "h": 8, "w": 8, "x": 8, "y": 16 },
-          "fieldConfig": { "defaults": { "unit": "s" } },
-          "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, route) (rate(studylife_alexa_request_duration_seconds_bucket[5m])))", "legendFormat": "{{route}}", "refId": "A" }] },
-        { "id": 11, "title": "Status-class share", "type": "timeseries", "gridPos": { "h": 8, "w": 8, "x": 16, "y": 16 },
-          "fieldConfig": { "defaults": { "unit": "percentunit", "custom": { "stacking": { "mode": "normal" } } } },
-          "targets": [{ "expr": "sum by (status_class) (rate(studylife_alexa_requests_total[5m])) / ignoring(status_class) group_left sum(rate(studylife_alexa_requests_total[5m])) or vector(0)", "legendFormat": "{{status_class}}", "refId": "A" }] },
-        { "id": 12, "title": "Scrape health per pod", "type": "stat", "gridPos": { "h": 6, "w": 6, "x": 0, "y": 24 },
-          "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [
-            { "color": "red", "value": null }, { "color": "green", "value": 1 } ] } } },
-          "targets": [{ "expr": "up{job=\"studylife-alexa\"}", "legendFormat": "{{pod}}", "refId": "A" }] },
-        { "id": 13, "title": "Python GC collections rate by generation", "type": "timeseries", "gridPos": { "h": 6, "w": 9, "x": 6, "y": 24 },
-          "targets": [{ "expr": "sum by (generation) (rate(python_gc_collections_total{job=\"studylife-alexa\"}[5m]))", "legendFormat": "gen{{generation}}", "refId": "A" }] },
-        { "id": 14, "title": "Python GC objects rate (collected/uncollectable)", "type": "timeseries", "gridPos": { "h": 6, "w": 9, "x": 15, "y": 24 },
-          "targets": [
-            { "expr": "sum(rate(python_gc_objects_collected_total{job=\"studylife-alexa\"}[5m]))", "legendFormat": "collected", "refId": "A" },
-            { "expr": "sum(rate(python_gc_objects_uncollectable_total{job=\"studylife-alexa\"}[5m]))", "legendFormat": "uncollectable", "refId": "B" }
-          ] },
-        { "id": 15, "title": "Runtime info", "type": "row", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 30 }, "panels": [] },
-        { "id": 16, "title": "Python build info (Webhooks & Alexa)", "type": "table", "gridPos": { "h": 6, "w": 24, "x": 0, "y": 31 },
-          "targets": [{ "expr": "python_info{job=~\"studylife-webhooks|studylife-alexa\"}", "format": "table", "instant": true, "refId": "A" }] }
+        { "id": 15, "title": "Runtime info", "type": "row", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 }, "panels": [] },
+        { "id": 16, "title": "Python build info (Webhooks)", "type": "table", "gridPos": { "h": 6, "w": 24, "x": 0, "y": 16 },
+          "targets": [{ "expr": "python_info{job=\"studylife-webhooks\"}", "format": "table", "instant": true, "refId": "A" }] }
       ]
     }
   npm.json: |

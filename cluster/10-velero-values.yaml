@@ -171,12 +171,11 @@ schedules:
         # verified with a targeted backup afterwards). If another app opts in, its
         # namespace must be added here too.
         - studylife-mcp
-        # Added 2026-09-13 - these four were the cluster's last uncovered namespaces. Each
+        # Added 2026-09-13 - these were the cluster's last uncovered namespaces. Each
         # runs a single Deployment with exactly one Longhorn PVC holding data nothing else
-        # can reconstruct: the Alexa account links, the marketplace's OAuth client KeyStore,
-        # the webhook registrations, and the dashboard's session/settings store. Tens of MB
-        # in total.
-        - studylife-alexa
+        # can reconstruct: the marketplace's OAuth client KeyStore, the webhook
+        # registrations, and the dashboard's session/settings store. Tens of MB in total.
+        # (studylife-alexa was part of this round, removed 2026-12-03 (old Alexa skill retired; the skill now runs on lukislp/voice-bridge).)
         - studylife-developers
         - studylife-webhooks
         - github-dashboard
