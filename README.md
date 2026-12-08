@@ -3,8 +3,8 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/lukislp/homelab-infra/badge)](https://scorecard.dev/viewer/?uri=github.com/lukislp/homelab-infra)
 [![License: MIT](https://img.shields.io/github/license/lukislp/homelab-infra)](LICENSE)
 
-Cluster-wide Kubernetes infrastructure for the k3s homelab that [studylife](https://github.com/lukislp/studylife),
-[studylife-ai](https://github.com/lukislp/studylife-ai), [studylife-mcp](https://github.com/lukislp/studylife-mcp),
+Cluster-wide Kubernetes infrastructure for the k3s homelab that [studyatrium](https://github.com/lukislp/studyatrium),
+[studyatrium-ai](https://github.com/lukislp/studyatrium-ai), [studyatrium-mcp](https://github.com/lukislp/studyatrium-mcp),
 and [piwatch](https://github.com/lukislp/piwatch)
 all run on. Split out of studylife's own `k8s/` folder, which had organically become the de
 facto home for this shared infra alongside studylife's own app manifests — every other app repo
