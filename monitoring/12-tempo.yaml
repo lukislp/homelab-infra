@@ -159,7 +159,7 @@ spec:
             # that protection would have to be re-derived from scratch.
             # Revisit only if Tempo ever ships a broker-less mode, or if this cluster grows a Kafka-class
             # component for some other reason and it stops being a dedicated cost.
-          image: grafana/tempo:2.10.10@sha256:12b0820f13ffa10ce956b6e9acc3b03f3cffded99109be6cc09d106fe56e5d38
+          image: grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745
           args: ["-config.file=/etc/tempo/tempo.yaml"]
           ports:
             - { name: otlp-grpc, containerPort: 4317 }
